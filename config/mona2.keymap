@@ -2,153 +2,318 @@
 #include <dt-bindings/zmk/input_transform.h>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <behaviors.dtsi>
+#include <behaviors/runtime-sensor-rotate.dtsi>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/pointing.h>
 
+/* ZMK 側で 10 が定義済みなので警告回避のため一旦 undef */
+#undef ZMK_POINTING_DEFAULT_SCRL_VAL
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 100
-#define MOUSE 5
-#define SCROLL 6
 
 &mt {
-    flavor = "balanced";
-    quick-tap-ms = <0>;
+flavor = "balanced";
+quick-tap-ms = <0>;
 };
 
 &lt {
-    quick-tap-ms = <300>;
-    flavor = "balanced";
+quick-tap-ms = <200>;
+flavor = "balanced";
+};
+
+&msc {
+delay-ms = <0>;
+time-to-max-speed-ms = <0>;
+acceleration-exponent = <0>;
 };
 
 / {
-    combos {
-        compatible = "zmk,combos";
+combos {
+compatible = "zmk,combos";
 
-        layer4_ESC {
-            bindings = <&lt 4 ESC>;
-            key-positions = <39 38>;
-        };
+layer4_ESC {
+bindings = <&lt 4 ESC>;
+key-positions = <39 38>;
+};
 
-        tab {
-            bindings = <&kp TAB>;
-            key-positions = <11 12>;
-        };
-    };
+tab {
+bindings = <&kp TAB>;
+key-positions = <11 12>;
+};
+};
 
-    macros {
-        to_layer_0: to_layer_0 {
-            compatible = "zmk,behavior-macro-one-param";
-            #binding-cells = <1>;
-            bindings = <&to 0 &macro_param_1to1 &kp MACRO_PLACEHOLDER>;
-            label = "TO_LAYER_0";
-        };
-    };
+macros {
+to_layer_0: to_layer_0 {
+compatible = "zmk,behavior-macro-one-param";
+#binding-cells = <1>;
+bindings = <&to 0 &macro_param_1to1 &kp MACRO_PLACEHOLDER>;
+label = "TO_LAYER_0";
+};
 
-    behaviors {
-        lt_to_layer_0: lt_to_layer_0 {
-            compatible = "zmk,behavior-hold-tap";
-            label = "LAYER_TAP_TO_0";
-            bindings = <&mo>, <&to_layer_0>;
+BT0: BT0 {
+compatible = "zmk,behavior-macro";
+#binding-cells = <0>;
+bindings =
+<&tog_off 0 &tog_off 1>,
+<&macro_wait_time 200>,
+<&bt BT_SEL 0>,
+<&macro_wait_time 500>,
+<&tog_on 0>;
 
-            #binding-cells = <2>;
-            tapping-term-ms = <200>;
-        };
+label = "BT0";
+};
 
-        scroll_up_down: mouse_wheel_up_down {
-            compatible = "zmk,behavior-sensor-rotate";
-            #sensor-binding-cells = <0>;
-            bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
+BT1: BT1 {
+compatible = "zmk,behavior-macro";
+#binding-cells = <0>;
+bindings =
+<&tog_off 0 &tog_off 1>,
+<&macro_wait_time 200>,
+<&bt BT_SEL 1>,
+<&macro_wait_time 500>,
+<&tog_on 1>;
 
-            tap-ms = <20>;
-        };
+label = "BT1";
+};
 
-        scroll_right_left: mouse_wheel_right_left {
-            compatible = "zmk,behavior-sensor-rotate";
-            #sensor-binding-cells = <0>;
-            bindings = <&msc SCRL_LEFT>, <&msc SCRL_RIGHT>;
+screenshot: screenshot {
+compatible = "zmk,behavior-macro";
+#binding-cells = <0>;
+bindings =
+<&macro_press>,
+<&kp LEFT_GUI &kp RSHIFT>,
+<&macro_wait_time 20>,
+<&macro_tap>,
+<&kp S>,
+<&macro_release>,
+<&kp LEFT_GUI &kp RSHIFT>;
 
-            tap-ms = <20>;
-        };
-    };
+label = "SCREENSHOT";
+};
 
-    keymap {
-        compatible = "zmk,keymap";
+henkan: henkan {
+compatible = "zmk,behavior-macro";
+#binding-cells = <0>;
+bindings =
+<&macro_press>,
+<&kp LEFT_ALT>,
+<&macro_wait_time 20>,
+<&macro_tap>,
+<&kp GRAVE>,
+<&macro_release>,
+<&kp LEFT_ALT>;
 
-        default_layer {
-            bindings = <
-&kp Q             &kp W         &kp E    &kp R          &kp T                                                          &kp Y        &kp U  &kp I      &kp O    &kp P
-&kp A             &kp S         &kp D    &kp F          &kp G                                  &kp F13                 &kp H        &kp J  &kp K      &kp L    &kp SEMICOLON
-&mt LEFT_SHIFT Z  &kp X         &kp C    &kp V          &kp B        &kp F14                   &kp F15                 &kp N        &kp M  &kp COMMA  &kp DOT  &kp SLASH
-&kp LCTRL         &kp LEFT_WIN  &kp F16  &kp BACKSPACE  &lt 2 ENTER  &lt_to_layer_0 3 LANG2    &lt_to_layer_0 3 LANG1  &lt 1 SPACE                             &kp LEFT_ALT
-            >;
+label = "HENKAN";
+};
+};
 
-            sensor-bindings = <&scroll_up_down>;
-        };
+behaviors {
+lt_to_layer_0: lt_to_layer_0 {
+compatible = "zmk,behavior-hold-tap";
+label = "LAYER_TAP_TO_0";
+bindings = <&mo>, <&to_layer_0>;
 
-        layer_1 {
-            bindings = <
-&kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3      &kp NUMBER_4       &kp NUMBER_5                    &kp NUMBER_6  &kp NUMBER_7          &kp NUMBER_8           &kp NUMBER_9  &kp NUMBER_0
-&trans        &trans        &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &trans                  &trans  &trans        &kp LEFT_PARENTHESIS  &kp RIGHT_PARENTHESIS  &trans        &kp BACKSLASH
-&trans        &trans        &trans            &trans             &trans        &trans    &trans  &trans        &trans                &trans                 &trans        &kp PIPE
-&trans        &trans        &trans            &trans             &trans        &trans    &trans  &trans                                                                   &trans
-            >;
+#binding-cells = <2>;
+tapping-term-ms = <200>;
+};
 
-            sensor-bindings = <&scroll_right_left>;
-        };
+tp_repeat_mo1: tp_repeat_mo1 {
+compatible = "zmk,behavior-hold-tap";
+label = "TP_REPEAT_MO1";
+bindings = <&mo>, <&key_repeat>;
 
-        layer_2 {
-            bindings = <
-&kp EXCLAMATION  &kp AT_SIGN  &kp POUND          &kp DOLLAR  &kp PERCENT                      &kp CARET  &kp AMPERSAND  &kp ASTERISK  &kp MINUS  &kp UNDERSCORE
-&kp GRAVE        &kp TILDE    &kp DOUBLE_QUOTES  &kp SQT     &trans                  &trans   &mkp MB3   &mkp MB1       &mkp MB2      &kp EQUAL  &kp PLUS
-&kp F1           &kp F2       &kp F3             &kp F4      &kp F5       &kp F11    &kp F12  &kp F6     &kp F7         &kp F8        &kp F9     &kp F10
-&trans           &trans       &trans             &trans      &trans       &trans     &trans   &trans                                             &trans
-            >;
+#binding-cells = <2>;
+tapping-term-ms = <200>;
+};
 
-            sensor-bindings = <&scroll_up_down>;
-        };
+// エンコーダ用 runtime-configurable sensor rotate
+// デフォルトはスクロール (cw=SCRL_DOWN, ccw=SCRL_UP)
+// DYA Studio Web UI から レイヤーごとに cw/ccw の binding を
+// kp C_VOL_UP/DN や kp LEFT/RIGHT などへ動的変更可能
+rsr_default: rsr_default {
+compatible = "zmk,behavior-runtime-sensor-rotate";
+#sensor-binding-cells = <0>;
+tap-ms = <16>;
+cw-binding = <&msc SCRL_DOWN>;
+ccw-binding = <&msc SCRL_UP>;
+};
 
-        layer_3 {
-            bindings = <
-&trans  &kp LC(LS(TAB))     &kp PRINTSCREEN         &kp LC(TAB)              &trans                                     &trans  &kp HOME        &kp UP_ARROW    &kp END          &trans
-&trans  &kp LG(LEFT_ARROW)  &kp LG(RIGHT_ARROW)     &kp LC(LG(LEFT_ARROW))   &kp LC(LG(RIGHT_ARROW))            &trans  &trans  &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &trans
-&trans  &kp LEFT_SHIFT      &kp LG(LS(LEFT_ARROW))  &kp LG(LS(RIGHT_ARROW))  &trans                   &trans    &trans  &trans  &kp DELETE      &kp PAGE_UP     &kp PAGE_DOWN    &trans
-&trans  &trans              &trans                  &trans                   &trans                   &trans    &trans  &trans                                                   &trans
-            >;
+tog_on: toggle_layer_on_only {
+compatible = "zmk,behavior-toggle-layer";
+#binding-cells = <1>;
+display-name = "Toggle Layer On";
+toggle-mode = "on";
+};
 
-            sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP>;
-        };
+tog_off: toggle_layer_off_only {
+compatible = "zmk,behavior-toggle-layer";
+#binding-cells = <1>;
+display-name = "Toggle Layer Off";
+toggle-mode = "off";
+};
 
-        layer_4 {
-            bindings = <
-&trans  &trans  &trans  &trans  &trans                         &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4
-&trans  &trans  &trans  &trans  &trans            &trans       &trans        &trans        &trans        &trans        &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &bootloader  &trans        &trans        &trans        &trans        &bt BT_CLR
-&trans  &trans  &trans  &trans  &trans  &trans    &trans       &trans                                                  &bt BT_CLR_ALL
-            >;
+zfold: zfold {
+compatible = "zmk,behavior-hold-tap";
+label = "ZFOLD";
+bindings = <&kp>, <&kp>;
 
-            sensor-bindings = <&scroll_up_down>;
-        };
+#binding-cells = <2>;
+tapping-term-ms = <300>;
+flavor = "hold-preferred";
+quick-tap-ms = <150>;
+hold-while-undecided;
+};
 
-        MOUSE {
-            bindings = <
-&trans  &trans    &trans    &trans    &trans                    &trans  &trans    &trans    &trans    &trans
-&trans  &mkp MB3  &mkp MB2  &mkp MB1  &trans            &trans  &trans  &mkp MB1  &mkp MB2  &mkp MB3  &trans
-&trans  &trans    &trans    &trans    &trans  &trans    &trans  &trans  &trans    &trans    &trans    &trans
-&trans  &trans    &trans    &trans    &trans  &trans    &trans  &trans                                &trans
-            >;
+zfoldZ: zfoldZ {
+compatible = "zmk,behavior-tap-dance";
+label = "ZFOLDZ";
+#binding-cells = <0>;
+bindings = <&zfold LEFT_SHIFT Z>, <&kp LS(Z)>;
+};
+};
 
-            sensor-bindings = <&scroll_up_down>;
-        };
+keymap {
+compatible = "zmk,keymap";
 
-        SCROLL {
-            bindings = <
-&trans  &trans  &trans  &trans  &trans                    &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans            &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans                          &trans
-            >;
+win_layer {
+display-name = "WIN";
+bindings = <
+&kp Q &kp W &kp E &kp R &kp T &kp Y &kp U &kp I &kp O &kp P
+&kp A &kp S &kp D &kp F &kp G &kp MINUS &kp H &kp J &kp K &kp L &lt 4 SEMICOLON
+&mt LEFT_SHIFT Z &kp X &kp C &kp V &kp B &kp COLON &kp SEMICOLON &kp N &kp M &kp COMMA &kp DOT &lt 10 SLASH
+&kp RCTRL &kp LEFT_WIN &kp LEFT_ALT &lt 2 GRAVE &lt 4 SPACE &lt 6 MINUS &kp ENTER &kp BACKSPACE &kp RIGHT_SHIFT
+>;
 
-            sensor-bindings = <&scroll_up_down>;
-        };
-    };
+sensor-bindings =
+<&rsr_default>,
+<&inc_dec_kp C_VOL_DN C_VOL_UP>;
+};
+
+mac_layer {
+display-name = "MAC";
+bindings = <
+&kp Q &kp W &kp E &kp R &kp T &kp Y &kp U &kp I &kp O &kp P
+&kp A &kp S &kp D &kp F &kp G &kp MINUS &kp H &kp J &kp K &kp L &lt 4 SEMICOLON
+&mt LEFT_SHIFT Z &kp X &kp C &kp V &kp B &kp COLON &kp SEMICOLON &kp N &kp M &kp COMMA &kp DOT &lt 11 SLASH
+&kp LEFT_GUI &kp LEFT_WIN &kp LEFT_ALT &lt 3 GRAVE &lt 5 SPACE &lt 7 MINUS &kp ENTER &kp BACKSPACE &kp RIGHT_SHIFT
+>;
+
+sensor-bindings =
+<&rsr_default>,
+<&inc_dec_kp C_VOL_DN C_VOL_UP>;
+};
+
+num_win {
+display-name = "NUM_W";
+bindings = <
+&kp ESCAPE &kp EXCLAMATION &kp AT_SIGN &kp HASH &kp DOLLAR &kp EQUAL &kp NUMBER_7 &kp NUMBER_8 &kp NUMBER_9 &kp ASTERISK
+&kp TAB &kp PERCENT &kp CARET &kp AMPERSAND &kp ASTERISK &kp PERCENT &kp NUMBER_0 &kp NUMBER_4 &kp NUMBER_5 &kp NUMBER_6 &kp MINUS
+&kp PIPE &kp LEFT_PARENTHESIS &kp RIGHT_PARENTHESIS &kp LEFT_BRACKET &kp RIGHT_BRACKET &trans &kp PLUS &kp DOT &kp NUMBER_1 &kp NUMBER_2 &kp NUMBER_3 &kp SLASH
+&kp LCTRL &kp LEFT_GUI &kp LEFT_ALT &trans &trans &trans &kp ENTER &kp BACKSPACE &kp RIGHT_SHIFT
+>;
+
+sensor-bindings = <&rsr_default>;
+};
+
+num_mac {
+display-name = "NUM_M";
+bindings = <
+&kp ESCAPE &kp EXCLAMATION &kp AT_SIGN &kp HASH &kp DOLLAR &kp EQUAL &kp NUMBER_7 &kp NUMBER_8 &kp NUMBER_9 &kp ASTERISK
+&kp TAB &kp PERCENT &kp CARET &kp AMPERSAND &kp ASTERISK &kp PERCENT &kp NUMBER_0 &kp NUMBER_4 &kp NUMBER_5 &kp NUMBER_6 &kp MINUS
+&kp PIPE &kp LEFT_PARENTHESIS &kp RIGHT_PARENTHESIS &kp LEFT_BRACKET &kp RIGHT_BRACKET &trans &kp PLUS &kp DOT &kp NUMBER_1 &kp NUMBER_2 &kp NUMBER_3 &kp SLASH
+&kp LEFT_GUI &kp LEFT_GUI &kp LEFT_ALT &trans &trans &trans &kp ENTER &kp BACKSPACE &kp RIGHT_SHIFT
+>;
+
+sensor-bindings = <&rsr_default>;
+};
+
+mouse_win {
+display-name = "MOUSE_W";
+bindings = <
+&kp ESCAPE &kp LC(Z) &kp UP_ARROW &kp LC(Y) &kp LC(V) &kp CARET &kp AMPERSAND &mkp MB3 &kp LEFT_PARENTHESIS &kp RIGHT_PARENTHESIS
+&kp TAB &kp LEFT_ARROW &screenshot &kp RIGHT_ARROW &kp ASTERISK &kp UNDERSCORE &kp EXCLAMATION &mkp MB1 &mo 6 &mkp MB2 &henkan
+&mt LEFT_SHIFT KP_NUMBER_0 &kp LC(Y) &kp DOWN_ARROW &kp END &kp HOME &kp EQUAL &trans &kp LEFT_BRACKET &kp RIGHT_BRACKET &kp LEFT_BRACE &kp RIGHT_BRACE &kp LC(SPACE)
+&kp LCTRL &trans &trans &trans &trans &trans &kp ENTER &kp BACKSPACE &kp PIPE
+>;
+
+sensor-bindings = <&rsr_default>;
+};
+
+mouse_mac {
+display-name = "MOUSE_M";
+bindings = <
+&kp ESCAPE &kp LG(Z) &kp UP_ARROW &kp LG(LS(Z)) &kp LG(V) &kp CARET &kp AMPERSAND &mkp MB3 &kp LEFT_PARENTHESIS &kp RIGHT_PARENTHESIS
+&kp TAB &kp LEFT_ARROW &kp LG(LC(LS(NUMBER_4))) &kp RIGHT_ARROW &kp LG(A) &kp UNDERSCORE &kp EXCLAMATION &mkp MB1 &mo 7 &mkp MB2 &kp LC(SPACE)
+&mt LEFT_SHIFT KP_NUMBER_0 &kp LG(LC(Z)) &kp DOWN_ARROW &kp LG(RIGHT) &kp LG(LEFT) &kp EQUAL &trans &kp LEFT_BRACKET &kp RIGHT_BRACKET &kp LEFT_BRACE &kp RIGHT_BRACE &kp LC(SPACE)
+&kp LCTRL &trans &trans &trans &trans &trans &kp ENTER &kp BACKSPACE &kp PIPE
+>;
+
+sensor-bindings = <&rsr_default>;
+};
+
+scroll_win {
+display-name = "SCRL_W";
+bindings = <
+&kp ESCAPE &kp LC(LS(TAB)) &kp UP_ARROW &kp LC(TAB) &trans &trans &trans &mkp MB3 &trans &trans
+&kp HOME &kp LEFT_ARROW &kp DOWN_ARROW &kp RIGHT_ARROW &kp END &out OUT_TOG &trans &mkp MB1 &trans &mkp MB2 &trans
+&kp LEFT_SHIFT &kp LG(LS(LEFT_ARROW)) &trans &kp LG(LS(RIGHT_ARROW)) &trans &trans &trans &trans &mkp MB1 &trans &mkp MB2 &trans
+&trans &trans &trans &trans &trans &trans &trans &trans &trans
+>;
+
+sensor-bindings = <&rsr_default>;
+};
+
+scroll_mac {
+display-name = "SCRL_M";
+bindings = <
+&kp ESCAPE &kp LC(LS(TAB)) &kp UP_ARROW &kp LC(TAB) &trans &trans &trans &mkp MB3 &trans &trans
+&kp HOME &kp LEFT_ARROW &kp DOWN_ARROW &kp RIGHT_ARROW &kp END &out OUT_TOG &trans &mkp MB1 &trans &mkp MB2 &trans
+&kp LEFT_SHIFT &kp LG(LS(LEFT_ARROW)) &trans &kp LG(LS(RIGHT_ARROW)) &trans &trans &trans &trans &trans &trans &trans &trans
+&trans &trans &trans &trans &trans &trans &trans &trans &trans
+>;
+
+sensor-bindings = <&rsr_default>;
+};
+
+function_win {
+display-name = "FN_W";
+bindings = <
+&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+&trans &trans &trans &trans &trans &trans &trans &mkp MB1 &mkp MB3 &mkp MB2 &trans
+&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+&trans &trans &trans &trans &trans &trans &trans &trans &trans
+>;
+};
+
+function_mac {
+display-name = "FN_M";
+bindings = <
+&kp A &trans &trans &trans &trans &trans &trans &trans &trans &trans
+&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+&trans &trans &trans &trans &trans &trans &trans &trans &trans
+>;
+};
+
+ble_win {
+display-name = "BLE_W";
+bindings = <
+&kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &BT0 &BT1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4
+&kp F6 &kp F7 &kp F8 &kp F9 &trans &trans &trans &trans &trans &trans &studio_unlock
+&trans &kp NUMBER_1 &kp NUMBER_2 &kp NUMBER_3 &trans &trans &bootloader &trans &trans &trans &trans &bt BT_CLR
+&trans &trans &trans &trans &trans &trans &trans &bootloader &bt BT_CLR_ALL
+>;
+};
+
+ble_mac {
+display-name = "BLE_M";
+bindings = <
+&kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &BT0 &BT1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4
+&kp F6 &kp F7 &kp F8 &kp F9 &trans &trans &trans &trans &trans &trans &studio_unlock
+&trans &kp NUMBER_1 &kp NUMBER_2 &kp NUMBER_3 &trans &trans &bootloader &trans &trans &trans &trans &bt BT_CLR
+&trans &trans &trans &trans &trans &trans &trans &bootloader &bt BT_CLR_ALL
+>;
+};
+};
 };
