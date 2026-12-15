@@ -118,6 +118,14 @@ bindings = <&mo>, <&to_layer_0>;
 tapping-term-ms = <200>;
 };
 
+scroll_up_down: mouse_wheel_up_down {
+compatible = "zmk,behavior-sensor-rotate";
+#sensor-binding-cells = <0>;
+bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
+
+tap-ms = <20>;
+};
+
 tp_repeat_mo1: tp_repeat_mo1 {
 compatible = "zmk,behavior-hold-tap";
 label = "TP_REPEAT_MO1";
@@ -186,7 +194,7 @@ bindings = <
 >;
 
 sensor-bindings =
-<&rsr_default>,
+<&scroll_up_down>,
 <&inc_dec_kp C_VOL_DN C_VOL_UP>;
 };
 
