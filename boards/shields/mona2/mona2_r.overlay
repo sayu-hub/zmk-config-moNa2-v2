@@ -58,7 +58,7 @@
         reg = <0>;
         spi-max-frequency = <2000000>;
         irq-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-        cpi = <600>;
+        cpi = <400>;
         //swap-xy;
         invert-x;       //COROPIT版ではコメントアウトを外す
         //invert-y;     //この個体ではY軸は反転不要だったためコメントアウト
